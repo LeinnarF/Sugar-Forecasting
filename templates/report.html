@@ -1,133 +1,1110 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="light">
 
 <head>
-	<title>{{report_title}}</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{{ report_title }}</title>
+	
+	<!-- Plotly.js CDN -->
+	<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 
 	<style>
 		:root {
-			--bg: #f5f5f4;
+			--bg: #f8fafc;
 			--card-bg: #ffffff;
-			--accent: #4f46e5;
-			--text: #292524;
-			--muted: #78716c;
-			--border: #d6d3d1;
+			--primary: #4f46e5;
+			--primary-light: #eef2ff;
+			--primary-hover: #4338ca;
+			--secondary: #0ea5e9;
+			--accent: #f59e0b;
+			--success: #10b981;
+			--danger: #ef4444;
+			--text: #0f172a;
+			--text-muted: #64748b;
+			--border: #e2e8f0;
+			--card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.07);
+			--card-shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+			--radius: 12px;
+			--radius-sm: 8px;
+		}
+
+		[data-theme="dark"] {
+			--bg: #0f172a;
+			--card-bg: #1e293b;
+			--primary: #6366f1;
+			--primary-light: #312e81;
+			--primary-hover: #4f46e5;
+			--secondary: #38bdf8;
+			--accent: #fbbf24;
+			--success: #34d399;
+			--danger: #f87171;
+			--text: #f8fafc;
+			--text-muted: #94a3b8;
+			--border: #334155;
+			--card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3);
+			--card-shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.4);
 		}
 
 		* {
 			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
 		}
 
 		body {
-			font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 			background: var(--bg);
 			color: var(--text);
-			margin: 0;
-			padding: 2rem;
+			line-height: 1.5;
+			transition: background-color 0.25s ease, color 0.25s ease;
+			padding: 2rem 1.5rem;
 		}
 
-		h1 {
-			font-weight: 600;
-			margin-bottom: 0.25rem;
+		.container {
+			max-width: 1400px;
+			margin: 0 auto;
 		}
 
-		.subtitle {
-			color: var(--muted);
-			margin-top: 0;
+		/* Header Section */
+		.dashboard-header {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1.5rem;
+			padding-bottom: 1.75rem;
+			border-bottom: 1px solid var(--border);
+			margin-bottom: 2rem;
 		}
 
-		.stat-grid {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-			gap: 1rem;
-			margin: 2rem 0;
-		}
-
-		.stat-card {
-			background: var(--card-bg);
-			border-radius: 12px;
-			padding: 1.25rem;
-			border: 1px solid var(--border);
-		}
-
-		.stat-card .label {
-			color: var(--muted);
-			font-size: 0.85rem;
-		}
-
-		.stat-card .value {
-			font-size: 1.8rem;
+		.header-title h1 {
+			font-size: 1.85rem;
 			font-weight: 700;
-			color: var(--accent);
+			letter-spacing: -0.025em;
+			color: var(--text);
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
 		}
 
-		.chart-card {
-			background: var(--card-bg);
-			border-radius: 12px;
-			padding: 1.5rem;
-			margin-bottom: 1.5rem;
-			border: 1px solid var(--border);
-		}
-
-		.chart-card h2 {
-			margin-top: 0;
-			font-size: 1.1rem;
-			color: var(--muted);
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 0.25rem 0.75rem;
+			border-radius: 9999px;
+			font-size: 0.75rem;
+			font-weight: 600;
 			text-transform: uppercase;
 			letter-spacing: 0.05em;
+			background: var(--primary-light);
+			color: var(--primary);
+		}
+
+		.header-subtitle {
+			color: var(--text-muted);
+			font-size: 0.925rem;
+			margin-top: 0.35rem;
+		}
+
+		.header-actions {
+			display: flex;
+			gap: 0.75rem;
+			align-items: center;
+		}
+
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+			padding: 0.55rem 1rem;
+			border-radius: var(--radius-sm);
+			font-size: 0.85rem;
+			font-weight: 600;
+			cursor: pointer;
+			border: 1px solid var(--border);
+			background: var(--card-bg);
+			color: var(--text);
+			transition: all 0.2s ease;
+		}
+
+		.btn:hover {
+			background: var(--primary-light);
+			color: var(--primary);
+			border-color: var(--primary);
+		}
+
+		.btn-primary {
+			background: var(--primary);
+			color: #ffffff;
+			border-color: var(--primary);
+		}
+
+		.btn-primary:hover {
+			background: var(--primary-hover);
+			color: #ffffff;
+		}
+
+		/* Executive KPI Cards Grid */
+		.kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+			gap: 1.25rem;
+			margin-bottom: 2rem;
+		}
+
+		.kpi-card {
+			background: var(--card-bg);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 1.35rem;
+			box-shadow: var(--card-shadow);
+			position: relative;
+			overflow: hidden;
+			transition: transform 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		.kpi-card:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--card-shadow-hover);
+		}
+
+		.kpi-card::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 4px;
+			height: 100%;
+			background: var(--primary);
+		}
+
+		.kpi-card.accent-amber::before { background: var(--accent); }
+		.kpi-card.accent-emerald::before { background: var(--success); }
+		.kpi-card.accent-sky::before { background: var(--secondary); }
+		.kpi-card.accent-rose::before { background: var(--danger); }
+
+		.kpi-label {
+			font-size: 0.825rem;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var(--text-muted);
+			margin-bottom: 0.5rem;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.kpi-value {
+			font-size: 1.85rem;
+			font-weight: 800;
+			letter-spacing: -0.03em;
+			color: var(--text);
+			line-height: 1.2;
+		}
+
+		.kpi-subtext {
+			font-size: 0.775rem;
+			color: var(--text-muted);
+			margin-top: 0.4rem;
+			display: flex;
+			align-items: center;
+			gap: 0.35rem;
+		}
+
+		.trend-tag {
+			font-weight: 600;
+			padding: 0.1rem 0.4rem;
+			border-radius: 4px;
+			font-size: 0.725rem;
+		}
+
+		.trend-positive { background: #dcfce7; color: #15803d; }
+		.trend-negative { background: #fee2e2; color: #b91c1c; }
+		.trend-neutral { background: #f1f5f9; color: #475569; }
+
+		[data-theme="dark"] .trend-positive { background: #064e3b; color: #6ee7b7; }
+		[data-theme="dark"] .trend-negative { background: #7f1d1d; color: #fca5a5; }
+		[data-theme="dark"] .trend-neutral { background: #334155; color: #cbd5e1; }
+
+		/* Navigation Tabs */
+		.tabs-nav {
+			display: flex;
+			gap: 0.5rem;
+			border-bottom: 2px solid var(--border);
+			margin-bottom: 2rem;
+			overflow-x: auto;
+			padding-bottom: 1px;
+		}
+
+		.tab-btn {
+			background: none;
+			border: none;
+			padding: 0.75rem 1.25rem;
+			font-size: 0.925rem;
+			font-weight: 600;
+			color: var(--text-muted);
+			cursor: pointer;
+			position: relative;
+			white-space: nowrap;
+			border-bottom: 3px solid transparent;
+			margin-bottom: -2px;
+			transition: all 0.2s ease;
+		}
+
+		.tab-btn:hover {
+			color: var(--primary);
+		}
+
+		.tab-btn.active {
+			color: var(--primary);
+			border-bottom-color: var(--primary);
+		}
+
+		.tab-content {
+			display: none;
+			animation: fadeIn 0.25s ease forwards;
+		}
+
+		.tab-content.active {
+			display: block;
+		}
+
+		@keyframes fadeIn {
+			from { opacity: 0; transform: translateY(4px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		/* Chart & Section Cards */
+		.card {
+			background: var(--card-bg);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 1.5rem;
+			box-shadow: var(--card-shadow);
+			margin-bottom: 1.75rem;
+		}
+
+		.card-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1.25rem;
+			padding-bottom: 0.75rem;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.card-title {
+			font-size: 1.15rem;
+			font-weight: 700;
+			color: var(--text);
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.card-desc {
+			font-size: 0.85rem;
+			color: var(--text-muted);
+		}
+
+		.grid-2 {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+			gap: 1.5rem;
+		}
+
+		@media (max-width: 768px) {
+			.grid-2 {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		/* Executive Highlights Callout */
+		.insights-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 1.25rem;
+			margin-top: 1rem;
+		}
+
+		.insight-item {
+			background: var(--primary-light);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 1.1rem;
+		}
+
+		[data-theme="dark"] .insight-item {
+			background: #1e1b4b;
+		}
+
+		.insight-item h4 {
+			font-size: 0.95rem;
+			font-weight: 700;
+			color: var(--primary);
+			margin-bottom: 0.4rem;
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+		}
+
+		[data-theme="dark"] .insight-item h4 {
+			color: #a5b4fc;
+		}
+
+		.insight-item p {
+			font-size: 0.85rem;
+			color: var(--text);
+			line-height: 1.45;
+		}
+
+		/* Metrics Table & Model Specs */
+		.specs-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 0.875rem;
+		}
+
+		.specs-table th, .specs-table td {
+			padding: 0.75rem 1rem;
+			border-bottom: 1px solid var(--border);
+			text-align: left;
+		}
+
+		.specs-table th {
+			background: var(--bg);
+			font-weight: 600;
+			color: var(--text-muted);
+			text-transform: uppercase;
+			font-size: 0.75rem;
+			letter-spacing: 0.05em;
+		}
+
+		.specs-table tr:last-child td {
+			border-bottom: none;
+		}
+
+		/* Interactive Data Explorer Table */
+		.table-toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			margin-bottom: 1rem;
+		}
+
+		.search-box {
+			display: flex;
+			align-items: center;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 0.45rem 0.75rem;
+			background: var(--bg);
+			width: 260px;
+		}
+
+		.search-box input {
+			border: none;
+			background: transparent;
+			outline: none;
+			font-size: 0.85rem;
+			color: var(--text);
+			width: 100%;
+		}
+
+		.filter-group {
+			display: flex;
+			gap: 0.5rem;
+			align-items: center;
+		}
+
+		.table-select {
+			padding: 0.45rem 0.75rem;
+			border-radius: var(--radius-sm);
+			border: 1px solid var(--border);
+			background: var(--bg);
+			color: var(--text);
+			font-size: 0.85rem;
+			outline: none;
+		}
+
+		.data-table-wrapper {
+			overflow-x: auto;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+		}
+
+		.data-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 0.85rem;
+			white-space: nowrap;
+		}
+
+		.data-table th, .data-table td {
+			padding: 0.65rem 1rem;
+			border-bottom: 1px solid var(--border);
+			text-align: right;
+		}
+
+		.data-table th:first-child, .data-table td:first-child,
+		.data-table th:nth-child(2), .data-table td:nth-child(2) {
+			text-align: left;
+		}
+
+		.data-table th {
+			background: var(--bg);
+			font-weight: 600;
+			color: var(--text-muted);
+			font-size: 0.775rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			cursor: pointer;
+			user-select: none;
+		}
+
+		.data-table th:hover {
+			color: var(--primary);
+		}
+
+		.data-table tbody tr:hover {
+			background: var(--primary-light);
+		}
+
+		[data-theme="dark"] .data-table tbody tr:hover {
+			background: #334155;
+		}
+
+		.tag-actual {
+			background: #e0e7ff;
+			color: #4338ca;
+			font-size: 0.725rem;
+			font-weight: 600;
+			padding: 0.15rem 0.5rem;
+			border-radius: 9999px;
+		}
+
+		.tag-forecast {
+			background: #fef3c7;
+			color: #b45309;
+			font-size: 0.725rem;
+			font-weight: 600;
+			padding: 0.15rem 0.5rem;
+			border-radius: 9999px;
+		}
+
+		[data-theme="dark"] .tag-actual { background: #312e81; color: #c7d2fe; }
+		[data-theme="dark"] .tag-forecast { background: #78350f; color: #fde68a; }
+
+		.pagination-bar {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-top: 1rem;
+			font-size: 0.825rem;
+			color: var(--text-muted);
+		}
+
+		.pagination-buttons {
+			display: flex;
+			gap: 0.35rem;
+		}
+
+		.page-btn {
+			padding: 0.35rem 0.75rem;
+			border-radius: var(--radius-sm);
+			border: 1px solid var(--border);
+			background: var(--card-bg);
+			color: var(--text);
+			cursor: pointer;
+			font-size: 0.8rem;
+		}
+
+		.page-btn:disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
+		}
+
+		.page-btn.active {
+			background: var(--primary);
+			color: #ffffff;
+			border-color: var(--primary);
+		}
+
+		/* Footer */
+		.dashboard-footer {
+			margin-top: 3rem;
+			padding-top: 1.5rem;
+			border-top: 1px solid var(--border);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			color: var(--text-muted);
+			font-size: 0.825rem;
+			flex-wrap: wrap;
+			gap: 1rem;
+		}
+
+		/* Print Styling */
+		@media print {
+			body {
+				background: #ffffff !important;
+				color: #000000 !important;
+				padding: 0;
+			}
+			.header-actions, .tabs-nav, .table-toolbar, .pagination-bar, #themeToggleBtn {
+				display: none !important;
+			}
+			.tab-content {
+				display: block !important;
+				opacity: 1 !important;
+				transform: none !important;
+				page-break-after: always;
+			}
+			.card {
+				box-shadow: none !important;
+				border: 1px solid #cccccc !important;
+				page-break-inside: avoid;
+			}
 		}
 	</style>
 </head>
 
 <body>
-	<h1>{{report_title}}</h1>
-	<p class='subtitle'>Generated report</p>
-
-	<div class="stat-grid">
-		{% for stat in stats %}
-		<div class="stat-card">
-			<div class="label">
-				{{stat.label}}
+	<div class="container">
+		<!-- Header -->
+		<header class="dashboard-header">
+			<div class="header-title">
+				<div>
+					<h1>
+						{{ report_title }}
+						<span class="badge">SARIMAX Forecast</span>
+					</h1>
+					<p class="header-subtitle">
+						10-Year Historical Analysis (2014–2024) &bull; 3-Year Strategic Price Projection (2024–2027)
+					</p>
+				</div>
 			</div>
-			<div class="value">
-				{{stat.value}}
+			<div class="header-actions">
+				<button class="btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark/Light Theme">
+					🌓 <span id="themeText">Theme</span>
+				</button>
+				<button class="btn" onclick="exportCSV()" title="Export Combined Forecast Dataset to CSV">
+					📥 Export CSV
+				</button>
+				<button class="btn btn-primary" onclick="window.print()" title="Print or Save as PDF">
+					🖨️ Print / PDF
+				</button>
 			</div>
-		</div>
+		</header>
 
-		{% endfor %}
+		<!-- Executive KPI Grid -->
+		<section class="kpi-grid">
+			<div class="kpi-card accent-sky">
+				<div class="kpi-label">
+					<span>Latest Price (Aug 2024)</span>
+					<span>📌</span>
+				</div>
+				<div class="kpi-value">₱{{ "%.2f"|format(metrics.latest_price) }}</div>
+				<div class="kpi-subtext">
+					<span class="trend-tag trend-neutral">Baseline</span>
+					<span>End of 10-Yr Historical Horizon</span>
+				</div>
+			</div>
+
+			<div class="kpi-card accent-amber">
+				<div class="kpi-label">
+					<span>3-Yr Forecast Average</span>
+					<span>📈</span>
+				</div>
+				<div class="kpi-value">₱{{ "%.2f"|format(metrics.forecast_avg_price) }}</div>
+				<div class="kpi-subtext">
+					<span class="trend-tag {{ 'trend-positive' if metrics.forecast_diff_pct >= 0 else 'trend-negative' }}">
+						{{ "%+.2f"|format(metrics.forecast_diff_pct) }}%
+					</span>
+					<span>vs. Latest Aug 2024 Price</span>
+				</div>
+			</div>
+
+			<div class="kpi-card accent-emerald">
+				<div class="kpi-label">
+					<span>Forecast Price Corridor</span>
+					<span>🎯</span>
+				</div>
+				<div class="kpi-value">₱{{ "%.2f"|format(metrics.forecast_min) }} – ₱{{ "%.2f"|format(metrics.forecast_max) }}</div>
+				<div class="kpi-subtext">
+					<span>Tight consolidation over 36 months</span>
+				</div>
+			</div>
+
+			<div class="kpi-card accent-rose">
+				<div class="kpi-label">
+					<span>Historical 10-Yr Peak</span>
+					<span>⚡</span>
+				</div>
+				<div class="kpi-value">₱{{ "%.2f"|format(metrics.historical_peak) }}</div>
+				<div class="kpi-subtext">
+					<span>Feb 2023 Inflationary Spike</span>
+				</div>
+			</div>
+
+			<div class="kpi-card">
+				<div class="kpi-label">
+					<span>Model Precision (MAPE)</span>
+					<span>🧪</span>
+				</div>
+				<div class="kpi-value">{{ metrics.mape }}</div>
+				<div class="kpi-subtext">
+					<span class="trend-tag trend-positive">RMSE ₱{{ "%.2f"|format(metrics.rmse) }}</span>
+					<span>Out-of-sample backtest</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- Tabs Navigation -->
+		<nav class="tabs-nav">
+			<button class="tab-btn active" onclick="switchTab('tab-forecast', this)">📈 Price Forecast & Highlights</button>
+			<button class="tab-btn" onclick="switchTab('tab-supply-demand', this)">🌾 Supply & Demand Balance</button>
+			<button class="tab-btn" onclick="switchTab('tab-macro', this)">🌐 Exogenous Macro Drivers</button>
+			<button class="tab-btn" onclick="switchTab('tab-diagnostics', this)">🧪 Model Validation & Diagnostics</button>
+			<button class="tab-btn" onclick="switchTab('tab-explorer', this)">📋 Interactive Data Explorer</button>
+		</nav>
+
+		<!-- TAB 1: Forecast & Highlights -->
+		<section id="tab-forecast" class="tab-content active">
+			<div class="card">
+				<div class="card-header">
+					<div>
+						<h2 class="card-title">Domestic Refined Sugar Price Trajectory & 3-Year Projection</h2>
+						<p class="card-desc">Monthly historical retail prices (Sep 2014 – Aug 2024) paired with SARIMAX multi-variate forecast with 95% confidence bands (Sep 2024 – Aug 2027).</p>
+					</div>
+				</div>
+				<div class="chart-container">
+					{{ charts.forecast_chart | safe }}
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">💡 Strategic Market Insights & Forecasting Takeaways</h3>
+				</div>
+				<div class="insights-grid">
+					<div class="insight-item">
+						<h4>🎯 Price Consolidation</h4>
+						<p>After reaching a historic high of ₱102.70/kg in early 2023 due to severe domestic supply shortages, retail refined sugar prices have settled to ~₱84.66/kg. The SARIMAX projection forecasts steady stability around <strong>₱83.00 – ₱84.30 / kg</strong> through 2027.</p>
+					</div>
+					<div class="insight-item">
+						<h4>💵 Foreign Exchange Sensitivity</h4>
+						<p>Domestic sugar price exhibits a decisive <strong>+0.83 correlation</strong> with the USD/PHP exchange rate. As the peso weakened from ₱44.08 to ~₱56.83, imported raw sugar parity and processing energy costs established higher domestic price baselines.</p>
+					</div>
+					<div class="insight-item">
+						<h4>🌾 Milling Season Seasonality</h4>
+						<p>Production follows sharp 12-month cyclicality peaking between <strong>January and April</strong> (~2.87M MT/bags) and bottoming in <strong>August–September</strong> (~300k MT). Prices historically experience mild seasonal softening during peak harvest.</p>
+					</div>
+					<div class="insight-item">
+						<h4>📊 Stable Consumption Demand</h4>
+						<p>Monthly mill withdrawals average <strong>1.37M MT</strong>, maintaining steady demand across beverage, confectionary, and institutional food processors, providing a structural floor for domestic prices.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- TAB 2: Supply & Demand -->
+		<section id="tab-supply-demand" class="tab-content">
+			<div class="card">
+				<div class="card-header">
+					<div>
+						<h2 class="card-title">Monthly Sugar Production vs. Withdrawals & Net Surplus/Deficit</h2>
+						<p class="card-desc">Tracks monthly sugarcane milling yields against refinery withdrawals, illustrating seasonal inventory build-up and draw-down cycles.</p>
+					</div>
+				</div>
+				{{ charts.supply_demand_chart | safe }}
+			</div>
+
+			<div class="card">
+				<div class="card-header">
+					<div>
+						<h2 class="card-title">Seasonal Milling & Price Profile (10-Year Monthly Aggregation)</h2>
+						<p class="card-desc">Average monthly production, mill withdrawals, and domestic prices across the calendar year (Jan–Dec).</p>
+					</div>
+				</div>
+				{{ charts.seasonality_chart | safe }}
+			</div>
+		</section>
+
+		<!-- TAB 3: Macro Drivers -->
+		<section id="tab-macro" class="tab-content">
+			<div class="grid-2">
+				<div class="card">
+					<div class="card-header">
+						<div>
+							<h2 class="card-title">Macroeconomic Exogenous Dynamics</h2>
+							<p class="card-desc">Tracking Global Sugar Prices ($/lb), USD/PHP Exchange Rate, and CPI Inflation (%).</p>
+						</div>
+					</div>
+					{{ charts.macro_drivers_chart | safe }}
+				</div>
+
+				<div class="card">
+					<div class="card-header">
+						<div>
+							<h2 class="card-title">Feature Correlation Matrix</h2>
+							<p class="card-desc">Pearson correlation coefficients between domestic sugar price and exogenous drivers.</p>
+						</div>
+					</div>
+					{{ charts.correlation_chart | safe }}
+				</div>
+			</div>
+		</section>
+
+		<!-- TAB 4: Model Diagnostics -->
+		<section id="tab-diagnostics" class="tab-content">
+			<div class="card">
+				<div class="card-header">
+					<div>
+						<h2 class="card-title">SARIMAX Model Out-of-Sample Backtesting Performance</h2>
+						<p class="card-desc">Model trained on first 80% (96 months) and validated against the hold-out 20% test dataset (24 months).</p>
+					</div>
+				</div>
+				{{ charts.backtest_chart | safe }}
+			</div>
+
+			<div class="grid-2">
+				<div class="card">
+					<div class="card-header">
+						<h3 class="card-title">Validation Error Metrics</h3>
+					</div>
+					<table class="specs-table">
+						<tr>
+							<td><strong>Model Specification</strong></td>
+							<td>SARIMAX(1, 1, 1) with Exogenous Regressors</td>
+						</tr>
+						<tr>
+							<td><strong>Exogenous Drivers</strong></td>
+							<td>Production, Withdrawals, GlobalPrice, ExchangeRate, Inflation</td>
+						</tr>
+						<tr>
+							<td><strong>Mean Absolute Percentage Error (MAPE)</strong></td>
+							<td><span class="badge" style="background: #dcfce7; color: #15803d;">{{ metrics.mape }}</span></td>
+						</tr>
+						<tr>
+							<td><strong>Mean Absolute Error (MAE)</strong></td>
+							<td>₱{{ "%.2f"|format(metrics.mae) }} / kg</td>
+						</tr>
+						<tr>
+							<td><strong>Root Mean Squared Error (RMSE)</strong></td>
+							<td>₱{{ "%.2f"|format(metrics.rmse) }} / kg</td>
+						</tr>
+						<tr>
+							<td><strong>Mean Squared Error (MSE)</strong></td>
+							<td>{{ "%.2f"|format(metrics.mse) }}</td>
+						</tr>
+					</table>
+				</div>
+
+				<div class="card">
+					<div class="card-header">
+						<h3 class="card-title">Statistical Summary & Information Criteria</h3>
+					</div>
+					<table class="specs-table">
+						<tr>
+							<td><strong>Historical Sample Size</strong></td>
+							<td>120 Months (Sep 2014 – Aug 2024)</td>
+						</tr>
+						<tr>
+							<td><strong>Forecast Horizon</strong></td>
+							<td>36 Months (Sep 2024 – Aug 2027)</td>
+						</tr>
+						<tr>
+							<td><strong>Akaike Information Criterion (AIC)</strong></td>
+							<td>{{ metrics.aic }}</td>
+						</tr>
+						<tr>
+							<td><strong>Bayesian Information Criterion (BIC)</strong></td>
+							<td>{{ metrics.bic }}</td>
+						</tr>
+						<tr>
+							<td><strong>Stationarity Differencing Order (d)</strong></td>
+							<td>1 (First-order difference)</td>
+						</tr>
+						<tr>
+							<td><strong>Confidence Level</strong></td>
+							<td>95% (Two-tailed bounds)</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<!-- TAB 5: Data Explorer -->
+		<section id="tab-explorer" class="tab-content">
+			<div class="card">
+				<div class="card-header">
+					<div>
+						<h2 class="card-title">Combined Forecast & Historical Dataset Explorer</h2>
+						<p class="card-desc">Interactive tabular view of all 156 monthly records across historical and forecasted periods.</p>
+					</div>
+				</div>
+
+				<div class="table-toolbar">
+					<div class="search-box">
+						<span>🔍&nbsp;</span>
+						<input type="text" id="tableSearch" placeholder="Search by month (e.g. 2025)..." onkeyup="filterTable()">
+					</div>
+
+					<div class="filter-group">
+						<select id="periodFilter" class="table-select" onchange="filterTable()">
+							<option value="ALL">All Periods (156 Records)</option>
+							<option value="Actual">Historical Only (120 Records)</option>
+							<option value="Forecast">Forecast Only (36 Records)</option>
+						</select>
+
+						<select id="pageSizeSelect" class="table-select" onchange="changePageSize()">
+							<option value="12">12 rows / page</option>
+							<option value="24" selected>24 rows / page</option>
+							<option value="48">48 rows / page</option>
+							<option value="156">All rows</option>
+						</select>
+					</div>
+				</div>
+
+				<div class="data-table-wrapper">
+					<table class="data-table" id="dataTable">
+						<thead>
+							<tr>
+								<th onclick="sortTable(0)">Month ↕</th>
+								<th onclick="sortTable(1)">Type ↕</th>
+								<th onclick="sortTable(2)">Price (₱/kg) ↕</th>
+								<th onclick="sortTable(3)">Production (MT) ↕</th>
+								<th onclick="sortTable(4)">Withdrawals (MT) ↕</th>
+								<th onclick="sortTable(5)">Global Price ($/lb) ↕</th>
+								<th onclick="sortTable(6)">USD/PHP FX ↕</th>
+								<th onclick="sortTable(7)">Inflation (%) ↕</th>
+							</tr>
+						</thead>
+						<tbody id="tableBody">
+							{% for row in table_rows %}
+							<tr data-period="{{ row.type }}">
+								<td><strong>{{ row.month }}</strong></td>
+								<td>
+									<span class="{{ 'tag-forecast' if row.type == 'Forecast' else 'tag-actual' }}">
+										{{ row.type }}
+									</span>
+								</td>
+								<td><strong>₱{{ "%.2f"|format(row.price) }}</strong></td>
+								<td>{{ "{:,.0f}".format(row.production) }}</td>
+								<td>{{ "{:,.0f}".format(row.withdrawals) }}</td>
+								<td>${{ "%.4f"|format(row.global_price) }}</td>
+								<td>₱{{ "%.2f"|format(row.exchange_rate) }}</td>
+								<td>{{ "%.2f"|format(row.inflation) }}%</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+
+				<div class="pagination-bar">
+					<div id="tableInfo">Showing 1 to 24 of 156 records</div>
+					<div class="pagination-buttons" id="paginationControls">
+						<!-- JS populates pagination buttons -->
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Footer -->
+		<footer class="dashboard-footer">
+			<div>
+				<strong>Sugar Price Forecasting Dashboard</strong> &bull; Developed with Python, Plotly, & SARIMAX
+			</div>
+			<div>
+				Generated on: {{ generated_at }}
+			</div>
+		</footer>
 	</div>
 
-	{% for chart in charts %}
-	<div class="chart-card">
-		<h2>{{chart.title}}</h2>
-		{{chart.html | safe}}
-	</div>
-	{% endfor %}
+	<!-- Interactive Dashboard JavaScript -->
+	<script>
+		// Theme Toggle
+		function toggleTheme() {
+			const html = document.documentElement;
+			const currentTheme = html.getAttribute('data-theme');
+			const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+			html.setAttribute('data-theme', nextTheme);
+			document.getElementById('themeText').innerText = nextTheme === 'dark' ? 'Dark' : 'Light';
+			localStorage.setItem('sugar_theme', nextTheme);
+		}
 
-	<h1>Forecasted Statistics</h1>
-	<p class='subtitle'>Forecasted statistics and charts</p>
+		// Load saved theme preference
+		(function() {
+			const saved = localStorage.getItem('sugar_theme');
+			if (saved) {
+				document.documentElement.setAttribute('data-theme', saved);
+				const themeText = document.getElementById('themeText');
+				if (themeText) themeText.innerText = saved === 'dark' ? 'Dark' : 'Light';
+			}
+		})();
 
-	<div class="stat-grid">
-		{% for stat in forecast_stats %}
-		<div class="stat-card">
-			<div class="label">
-				{{stat.label}}
-			</div>
-			<div class="value">
-				{{stat.value}}
-			</div>
-		</div>
+		// Tab Switching
+		function switchTab(tabId, btn) {
+			document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+			document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+			
+			const target = document.getElementById(tabId);
+			if (target) {
+				target.classList.add('active');
+			}
+			if (btn) {
+				btn.classList.add('active');
+			}
+			
+			// Trigger Plotly relayout to adjust to container size
+			window.dispatchEvent(new Event('resize'));
+		}
 
-		{% endfor %}
-	</div>
+		// Export CSV
+		function exportCSV() {
+			const table = document.getElementById('dataTable');
+			let csv = [];
+			const rows = table.querySelectorAll('tr');
+			
+			for (let i = 0; i < rows.length; i++) {
+				let row = [], cols = rows[i].querySelectorAll('td, th');
+				for (let j = 0; j < cols.length; j++) {
+					let text = cols[j].innerText.replace(/,/g, '').replace(/₱/g, '').replace(/\$/g, '').replace(/%/g, '').trim();
+					row.push('"' + text + '"');
+				}
+				csv.push(row.join(','));
+			}
+			
+			const csvFile = new Blob([csv.join('\n')], { type: 'text/csv' });
+			const downloadLink = document.createElement('a');
+			downloadLink.download = 'refined_sugar_forecast_dataset.csv';
+			downloadLink.href = window.URL.createObjectURL(csvFile);
+			downloadLink.style.display = 'none';
+			document.body.appendChild(downloadLink);
+			downloadLink.click();
+			document.body.removeChild(downloadLink);
+		}
 
-	{% for chart in forecasted_charts %}
-	<div class="chart-card">
-		<h2>{{chart.title}}</h2>
-		{{chart.html | safe}}
-	</div>
-	{% endfor %}
+		// Table Filtering & Pagination
+		let currentPage = 1;
+		let pageSize = 24;
+		let visibleRows = [];
 
+		function initTable() {
+			const tbody = document.getElementById('tableBody');
+			visibleRows = Array.from(tbody.querySelectorAll('tr'));
+			renderTable();
+		}
+
+		function filterTable() {
+			const query = document.getElementById('tableSearch').value.toLowerCase();
+			const period = document.getElementById('periodFilter').value;
+			const tbody = document.getElementById('tableBody');
+			const allRows = Array.from(tbody.querySelectorAll('tr'));
+
+			visibleRows = allRows.filter(row => {
+				const matchesQuery = row.innerText.toLowerCase().includes(query);
+				const rowPeriod = row.getAttribute('data-period');
+				const matchesPeriod = period === 'ALL' || rowPeriod === period;
+				return matchesQuery && matchesPeriod;
+			});
+
+			currentPage = 1;
+			renderTable();
+		}
+
+		function changePageSize() {
+			pageSize = parseInt(document.getElementById('pageSizeSelect').value);
+			currentPage = 1;
+			renderTable();
+		}
+
+		function renderTable() {
+			const tbody = document.getElementById('tableBody');
+			const allRows = Array.from(tbody.querySelectorAll('tr'));
+			
+			allRows.forEach(row => row.style.display = 'none');
+
+			const total = visibleRows.length;
+			const start = (currentPage - 1) * pageSize;
+			const end = Math.min(start + pageSize, total);
+
+			for (let i = start; i < end; i++) {
+				if (visibleRows[i]) {
+					visibleRows[i].style.display = '';
+				}
+			}
+
+			// Update Table Info
+			const info = document.getElementById('tableInfo');
+			if (total === 0) {
+				info.innerText = 'No matching records found';
+			} else {
+				info.innerText = `Showing ${start + 1} to ${end} of ${total} records`;
+			}
+
+			// Render Pagination Buttons
+			const totalPages = Math.ceil(total / pageSize) || 1;
+			const controls = document.getElementById('paginationControls');
+			controls.innerHTML = '';
+
+			const prevBtn = document.createElement('button');
+			prevBtn.className = 'page-btn';
+			prevBtn.innerText = '← Prev';
+			prevBtn.disabled = currentPage === 1;
+			prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderTable(); } };
+			controls.appendChild(prevBtn);
+
+			// Page Numbers
+			let startPage = Math.max(1, currentPage - 2);
+			let endPage = Math.min(totalPages, currentPage + 2);
+
+			for (let p = startPage; p <= endPage; p++) {
+				const pBtn = document.createElement('button');
+				pBtn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+				pBtn.innerText = p;
+				pBtn.onclick = () => { currentPage = p; renderTable(); };
+				controls.appendChild(pBtn);
+			}
+
+			const nextBtn = document.createElement('button');
+			nextBtn.className = 'page-btn';
+			nextBtn.innerText = 'Next →';
+			nextBtn.disabled = currentPage === totalPages;
+			nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderTable(); } };
+			controls.appendChild(nextBtn);
+		}
+
+		// Sort Table
+		let sortDirection = {};
+		function sortTable(colIndex) {
+			const tbody = document.getElementById('tableBody');
+			sortDirection[colIndex] = !sortDirection[colIndex];
+			const asc = sortDirection[colIndex];
+
+			visibleRows.sort((a, b) => {
+				let valA = a.children[colIndex].innerText.replace(/[₱$,%]/g, '').trim();
+				let valB = b.children[colIndex].innerText.replace(/[₱$,%]/g, '').trim();
+
+				let numA = parseFloat(valA);
+				let numB = parseFloat(valB);
+
+				if (!isNaN(numA) && !isNaN(numB)) {
+					return asc ? numA - numB : numB - numA;
+				}
+				return asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+			});
+
+			renderTable();
+		}
+
+		window.addEventListener('DOMContentLoaded', initTable);
+	</script>
 </body>
 
 </html>
